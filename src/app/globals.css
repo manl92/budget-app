@@ -1,26 +1,84 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-divider: var(--divider);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-green: var(--green);
+  --color-green-ink: var(--green-ink);
+  --color-yellow: var(--yellow);
+  --color-yellow-ink: var(--yellow-ink);
+  --color-red: var(--red);
+  --font-sans: var(--font-stack);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  --bg: oklch(0.14 0.028 282);
+  --surface: oklch(0.185 0.032 282);
+  --surface-2: oklch(0.225 0.036 282);
+  --surface-3: oklch(0.27 0.04 282);
+  --divider: oklch(0.235 0.03 282);
+  --ink: oklch(0.965 0.006 286);
+  --muted: oklch(0.68 0.03 286);
+  --accent: oklch(0.71 0.13 287);
+  --green: oklch(0.8 0.185 127);
+  --green-ink: oklch(0.25 0.07 130);
+  --yellow: oklch(0.84 0.13 95);
+  --yellow-ink: oklch(0.3 0.07 95);
+  --red: oklch(0.68 0.19 22);
+  --font-stack: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI",
+    Roboto, "Helvetica Neue", sans-serif;
+
+  /* z-scale: content < fab < tabbar < popover < backdrop < sheet */
+  --z-fab: 40;
+  --z-tabbar: 50;
+  --z-popover: 60;
+  --z-backdrop: 70;
+  --z-sheet: 71;
+}
+
+html {
+  background: var(--bg);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-stack);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+  touch-action: pan-y;
+}
+
+input,
+button {
+  font-family: inherit;
+}
+
+/* prevent iOS zoom-on-focus without disabling user zoom */
+input,
+select,
+textarea {
+  font-size: 16px;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

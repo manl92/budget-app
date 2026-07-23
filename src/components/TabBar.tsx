@@ -41,7 +41,7 @@ const ICONS: Record<string, React.ReactNode> = {
 };
 
 const TABS = [
-  { href: "/", key: "home", label: "Home" },
+  { href: "/home", key: "home", label: "Home" },
   { href: "/plan", key: "plan", label: "Plan" },
   { href: "/spending", key: "spending", label: "Spending" },
   { href: "/accounts", key: "accounts", label: "Accounts" },
@@ -58,8 +58,7 @@ export function TabBar() {
     >
       <div className="mx-auto flex max-w-[430px] items-stretch justify-between rounded-full border border-divider bg-surface/85 px-2 py-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-xl">
         {TABS.map((t) => {
-          const active =
-            t.href === "/" ? pathname === "/" : pathname.startsWith(t.href);
+          const active = pathname.startsWith(t.href);
           return (
             <Link
               key={t.key}

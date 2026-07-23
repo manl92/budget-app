@@ -43,6 +43,10 @@ type Store = {
   renameCategory: (id: string, name: string) => Promise<void>;
   deleteCategory: (id: string) => Promise<void>;
   reorderCategories: (groupId: string, orderedIds: string[]) => Promise<void>;
+  reorderAll: (
+    groupUpdates: { id: string; sort_order: number }[],
+    catUpdates: { id: string; group_id: string; sort_order: number }[]
+  ) => Promise<void>;
 };
 
 const Ctx = createContext<Store | null>(null);
@@ -329,6 +333,47 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     [mutate]
   );
 
+  const reorderAll = useCallback(
+    async (
+      groupUpdates: { id: string; sort_order: number }[],
+      catUpdates: { id: string; group_id: string; sort_order: number }[]
+    ) => {
+      await mutate(
+        (d) => ({
+          ...d,
+          groups: d.groups
+            .map((g) => {
+              const u = groupUpdates.find((x) => x.id === g.id);
+              return u ? { ...g, sort_order: u.sort_order } : g;
+            })
+            .sort((a, b) => a.sort_order - b.sort_order),
+          categories: d.categories
+            .map((c) => {
+              const u = catUpdates.find((x) => x.id === c.id);
+              return u ? { ...c, group_id: u.group_id, sort_order: u.sort_order } : c;
+            })
+            .sort((a, b) => a.sort_order - b.sort_order),
+        }),
+        async () => {
+          const ops = [
+            ...groupUpdates.map((u) =>
+              supabase.from("category_groups").update({ sort_order: u.sort_order }).eq("id", u.id)
+            ),
+            ...catUpdates.map((u) =>
+              supabase
+                .from("categories")
+                .update({ sort_order: u.sort_order, group_id: u.group_id })
+                .eq("id", u.id)
+            ),
+          ];
+          const results = await Promise.all(ops);
+          return results.find((r) => r.error) ?? results[0];
+        }
+      );
+    },
+    [mutate]
+  );
+
   const view = useMemo(() => (db ? computeMonth(db, month) : null), [db, month]);
 
   const store: Store = useMemo(
@@ -351,12 +396,13 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       renameCategory,
       deleteCategory,
       reorderCategories,
+      reorderAll,
     }),
     [
       db, error, reload, month, view,
       addTransaction, deleteTransaction, toggleCleared, setAssignment,
       addAccount, addGroup, renameGroup, deleteGroup,
-      addCategory, renameCategory, deleteCategory, reorderCategories,
+      addCategory, renameCategory, deleteCategory, reorderCategories, reorderAll,
     ]
   );
 
